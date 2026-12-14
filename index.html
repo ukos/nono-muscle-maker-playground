@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MUSCLE MAKER ― One More Rep</title>
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/muscle-maker-icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/muscle-maker-icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/muscle-maker-icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/muscle-maker-icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101820">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MUSCLE MAKER">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif; background: #101820; color: #eef4f8; overflow-x: hidden; }
+  #app { max-width: 480px; margin: 0 auto; min-height: 100dvh; position: relative; }
+  .screen { display: none; min-height: 100dvh; flex-direction: column; }
+  .screen.on { display: flex; }
+
+  #screen-title { align-items: center; justify-content: center; padding: 32px 24px; gap: 18px; text-align: center; background: linear-gradient(rgba(8,14,20,.55), rgba(8,14,20,.88)), url("assets/muscle-cardio-equipment.jpg") center/cover no-repeat; }
+  #screen-title img.logo { width: min(78vw, 340px); height: auto; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+  .title-btns { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+  .version { font-size: 12px; color: #9fb4c4; }
+
+  button { font: inherit; color: inherit; background: #1d2c3a; border: 1px solid #3d5a74; border-radius: 10px; min-height: 52px; padding: 10px 14px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; font-size: 16px; width: 100%; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .38; cursor: default; }
+  button.primary { background: #8a5a1f; border-color: #e0a83e; color: #fff6df; font-weight: 700; text-align: center; }
+  button.center { text-align: center; }
+  button.sel { outline: 2px solid #e0a83e; background: #2a4258; }
+  .small-btn { min-height: 40px; font-size: 13px; width: auto; padding: 6px 10px; text-align: center; }
+  .sfx-btn { position: absolute; top: 12px; right: 12px; width: auto; min-height: 40px; text-align: center; font-size: 12px; padding: 6px 10px; z-index: 5; }
+
+  #screen-game { background: #101820; padding: 10px 12px 20px; gap: 10px; }
+  .hud { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: rgba(22,34,46,.95); border: 1px solid #2e455a; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  .hud b { color: #ffcf5e; }
+  .hud .spacer { flex: 1; }
+  .card { background: rgba(22,34,46,.95); border: 1px solid #2e455a; border-radius: 12px; padding: 12px; }
+  .mode-row { display: flex; gap: 8px; }
+  .mode-row button { text-align: center; font-size: 14px; min-height: 44px; }
+  .machine-card { display: flex; gap: 12px; align-items: flex-start; }
+  .sprite { flex: 0 0 108px; width: 108px; height: 108px; border-radius: 8px; background-repeat: no-repeat; border: 1px solid #3d5a74; background-color: #e83ae0; }
+  .sprite.machines { background-image: url("assets/muscle-machines.jpg"); background-size: 400% 300%; }
+  .sprite.cardio { background-image: url("assets/muscle-cardio-equipment.jpg"); background-size: 400% 300%; }
+  .bodymap { flex: 0 0 74px; width: 74px; height: 74px; border-radius: 8px; background-image: url("assets/muscle-body-map.jpg"); background-size: 500% 200%; background-repeat: no-repeat; border: 1px solid #3d5a74; background-color: #e83ae0; }
+  .machine-name { font-size: 20px; font-weight: 700; line-height: 1.35; }
+  .machine-meta { font-size: 13px; color: #a9c0d2; margin-top: 4px; line-height: 1.7; }
+  .machine-meta b { color: #ffcf5e; font-size: 16px; }
+  .sec-title { font-size: 13px; color: #a9c0d2; margin: 2px 0 -2px; }
+  .feedback { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .feedback button { display: flex; align-items: center; gap: 8px; text-align: left; }
+  .ficon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 6px; background-image: url("assets/mixed-status-icons.jpg"); background-size: 400% 300%; background-repeat: no-repeat; background-color: #e83ae0; }
+  .ficon.ok { background-image: none; background-color: #24435c; display: flex; align-items: center; justify-content: center; }
+  .swap-list, .actions { display: flex; flex-direction: column; gap: 8px; }
+  #rest-area { text-align: center; }
+  #rest-time { font-size: 40px; font-weight: 800; color: #ffcf5e; }
+  .result-big { font-size: 24px; font-weight: 800; text-align: center; padding: 6px 0; color: #7fe0a0; }
+  .breakdown { font-size: 14px; line-height: 1.9; }
+  #screen-result { align-items: center; justify-content: center; text-align: center; padding: 32px 24px; gap: 16px; background: #101820; }
+  #result-title { font-size: 28px; font-weight: 800; }
+  .end-btns { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 12px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= TITLE (logo + start route only) ================= -->
+  <section id="screen-title" class="screen on">
+    <button id="btn-sfx-title" class="sfx-btn" aria-label="効果音のオン・オフ">効果音 ON</button>
+    <img class="logo" src="assets/muscle-maker-logo.jpg" alt="MUSCLE MAKER ― One More Rep">
+    <div class="title-btns">
+      <button id="btn-start" class="primary">はじめる</button>
+      <button id="btn-continue" class="center" style="display:none">つづきから</button>
+    </div>
+    <div class="version">v0.1</div>
+  </section>
+
+  <!-- ================= WORKOUT ================= -->
+  <section id="screen-game" class="screen">
+    <div class="hud">
+      <span>種目 <b id="hud-progress">1</b></span>
+      <span>完了セット <b id="hud-sets">0</b></span>
+      <span>ステップ <b id="hud-steps">0</b></span>
+      <span class="spacer"></span>
+      <button id="btn-sfx-game" class="small-btn">効果音 ON</button>
+      <button id="btn-quit" class="small-btn">タイトルへ</button>
+    </div>
+
+    <div>
+      <div class="sec-title">モード（切り替えると全マシンの残りセット数と休憩がモード既定に揃います）</div>
+      <div id="mode-switch" class="mode-row" style="margin-top:6px">
+        <button data-mode="diet">ダイエット</button>
+        <button data-mode="health">健康</button>
+        <button data-mode="contest">コンテスト</button>
+      </div>
+    </div>
+
+    <div class="card machine-card">
+      <div>
+        <div id="machine-sprite" class="sprite machines"></div>
+        <div id="machine-bodymap" class="bodymap" style="margin-top:8px"></div>
+      </div>
+      <div style="flex:1; min-width:0">
+        <div id="machine-name" class="machine-name">マシン</div>
+        <div id="machine-meta" class="machine-meta"></div>
+      </div>
+    </div>
+
+    <div id="feedback-area">
+      <div class="sec-title">セットの感想（1セットごとに選んでください）</div>
+      <div class="feedback" style="margin-top:6px">
+        <button id="btn-fb-easy"><span class="ficon" style="background-position:0% 0%"></span>余裕</button>
+        <button id="btn-fb-ok"><span class="ficon ok"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#9fc6ff" stroke-width="2"/><path d="M8 13.5 L11.5 17 L18 9.5" fill="none" stroke="#9fc6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>適正</button>
+        <button id="btn-fb-stall"><span class="ficon" style="background-position:66.666% 0%"></span>失速</button>
+        <button id="btn-fb-occupied"><span class="ficon" style="background-position:100% 0%"></span>使用中</button>
+      </div>
+    </div>
+
+    <div id="swap-area" class="card" style="display:none">
+      <div class="sec-title" style="margin-bottom:6px">代替マシンを選んでください</div>
+      <div id="swap-list" class="swap-list"></div>
+      <button id="btn-swap-cancel" class="center" style="margin-top:8px">やめる</button>
+    </div>
+
+    <div id="rest-area" class="card" style="display:none">
+      <div class="sec-title">休憩</div>
+      <div id="rest-time">0</div>
+      <button id="btn-rest-skip" class="primary">休憩を終える</button>
+    </div>
+
+    <button id="btn-advance" class="primary" disabled>次の種目へ</button>
+    <button id="btn-complete" class="primary" style="display:none">有酸素を完了して終える</button>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="screen-result" class="screen">
+    <div id="result-title">ワークアウト完了</div>
+    <div id="result-stats" class="breakdown"></div>
+    <div class="end-btns">
+      <button id="btn-again" class="primary">もう一度はじめる</button>
+      <button id="btn-result-title" class="center">タイトルへ</button>
+    </div>
+  </section>
+
+</div>
+<script src="nono-sfx.js"></script>
+<script src="game-core.js"></script>
+<script>
+"use strict";
+const C = window.MuscleCore;
+const $ = (id) => document.getElementById(id);
+
+/* ===== 効果音のみ（BGMなし。ユーザー決定 2026-12-14） ===== */
+Object.assign(SFX_FILES, {
+  tap: ["click_001.mp3"],
+  select: ["select_001.mp3"],
+  toggle: ["toggle_001.mp3"],
+  back: ["back_001.mp3"],
+  decide: ["confirmation_001.mp3"],
+  pass: ["confirmation_002.mp3"],
+  fail: ["error_001.mp3"]
+});
+const SFX_KEY = "muscle_maker:sfx";
+let AC = null, master = null;
+function sfxOn() { return localStorage.getItem(SFX_KEY) !== "off"; }
+function ensureAudio() {
+  if (!AC) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+    AC = new Ctx();
+    master = AC.createGain(); master.gain.value = 1; master.connect(AC.destination);
+    sfxInit(AC, master, "assets/sfx/");
+  }
+  if (AC.state === "suspended") AC.resume();
+  return true;
+}
+function playSfx(name) { if (!sfxOn()) return; if (ensureAudio()) sfx(name); }
+function paintSfx() {
+  const label = sfxOn() ? "効果音 ON" : "効果音 OFF";
+  $("btn-sfx-title").textContent = label;
+  $("btn-sfx-game").textContent = label;
+}
+function toggleSfx() { localStorage.setItem(SFX_KEY, sfxOn() ? "off" : "on"); paintSfx(); }
+$("btn-sfx-title").addEventListener("click", (e) => { e.stopPropagation(); ensureAudio(); toggleSfx(); playSfx("toggle"); });
+$("btn-sfx-game").addEventListener("click", () => { ensureAudio(); toggleSfx(); playSfx("toggle"); });
+
+/* ===== 状態と保存（保存キー muscle_maker_save_v1） ===== */
+let state = null;
+let restTimer = null, restLeft = 0;
+
+function saveGame() {
+  try {
+    if (state && !state.finished) localStorage.setItem(C.SAVE_KEY, C.serialize(state));
+    else localStorage.removeItem(C.SAVE_KEY);
+  } catch (e) {}
+}
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(C.SAVE_KEY);
+    return raw ? C.deserialize(raw) : null;
+  } catch (e) { return null; }
+}
+function refreshContinueBtn() { $("btn-continue").style.display = loadSave() ? "" : "none"; }
+function show(id) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("on"));
+  $(id).classList.add("on");
+  window.scrollTo(0, 0);
+}
+
+/* ===== スプライト位置（シート実物の並びに対応） ===== */
+const MACHINE_IDX = {
+  eq_chest_press: 0, eq_pectoral: 1, eq_lat_pulldown: 2, eq_low_row: 3,
+  eq_shoulder_press: 4, eq_leg_press: 5, eq_leg_extension: 6, eq_leg_curl: 7,
+  eq_abductor: 8, eq_adductor: 9, eq_total_abdominal: 10, eq_multi_hip: 11
+};
+const LAYER_LABEL = { chest: "胸", back: "背中", shoulder: "肩", legs_glutes: "脚・臀部", core: "体幹", cardio: "有酸素" };
+const BODYMAP_POS = { chest: "0% 0%", back: "25% 0%", shoulder: "50% 0%", core: "75% 0%", legs_glutes: "0% 100%", cardio: "100% 100%" };
+function gridPos(idx, cols, rows) {
+  const col = idx % cols, row = Math.floor(idx / cols);
+  return (col * (100 / (cols - 1))) + "% " + (row * (100 / (rows - 1))) + "%";
+}
+
+/* ===== 休憩タイマー ===== */
+function stopRest() {
+  if (restTimer) { clearInterval(restTimer); restTimer = null; }
+  $("rest-area").style.display = "none";
+}
+function startRest(sec) {
+  stopRest();
+  restLeft = sec;
+  $("rest-time").textContent = restLeft;
+  $("rest-area").style.display = "";
+  restTimer = setInterval(() => {
+    restLeft -= 1;
+    $("rest-time").textContent = Math.max(0, restLeft);
+    if (restLeft <= 0) { stopRest(); playSfx("pass"); render(); }
+  }, 1000);
+}
+$("btn-rest-skip").addEventListener("click", () => { stopRest(); playSfx("tap"); render(); });
+
+/* ===== 描画 ===== */
+function render() {
+  if (!state) return;
+  const doc = state.doc, node = C.currentNode(state), g = doc.core.globals;
+  $("hud-progress").textContent = state.completedIds.length + (node.kind === "cardio" ? 1 : 1);
+  $("hud-sets").textContent = state.totalSetsDone;
+  $("hud-steps").textContent = doc.core.stepCount;
+
+  document.querySelectorAll("#mode-switch button").forEach(b => {
+    b.className = (b.getAttribute("data-mode") === g.mode) ? "sel" : "";
+  });
+
+  const spr = $("machine-sprite");
+  if (node.kind === "cardio") {
+    spr.className = "sprite cardio";
+    spr.style.backgroundPosition = gridPos(2, 4, 3); /* トレッドミル */
+  } else {
+    spr.className = "sprite machines";
+    spr.style.backgroundPosition = gridPos(MACHINE_IDX[node.id] || 0, 4, 3);
+  }
+  $("machine-bodymap").style.backgroundPosition = BODYMAP_POS[node.layer] || "100% 100%";
+  $("machine-name").textContent = node.label;
+
+  if (node.kind === "cardio") {
+    $("machine-meta").innerHTML = "部位：" + (LAYER_LABEL[node.layer] || node.layer) +
+      "<br>時間：<b>" + node.metrics.minutes + "</b> 分　強度レベル：<b>" + node.metrics.intensityLevel + "</b>" +
+      "<br>モード：" + C.MODES[g.mode].label + "（目安 " + g.targetMinutes + " 分）";
+    $("feedback-area").style.display = "none";
+    $("btn-advance").style.display = "none";
+    $("btn-complete").style.display = "";
+  } else {
+    $("machine-meta").innerHTML = "部位：" + (LAYER_LABEL[node.layer] || node.layer) +
+      "<br>重量：<b>" + node.metrics.weightKg + "</b> kg（刻み " + node.metrics.stepKg + " kg）" +
+      "<br>残りセット：<b>" + node.metrics.setsLeft + "</b>　回数：" + g.repsRange + " 回　休憩：" + node.metrics.restSec + " 秒" +
+      "<br>モード：" + C.MODES[g.mode].label;
+    $("feedback-area").style.display = "";
+    $("btn-advance").style.display = "";
+    $("btn-complete").style.display = "none";
+    const done = node.metrics.setsLeft <= 0;
+    $("btn-fb-easy").disabled = done;
+    $("btn-fb-ok").disabled = done;
+    $("btn-fb-stall").disabled = done;
+    $("btn-fb-occupied").disabled = C.swapCandidates(state).length === 0;
+    $("btn-advance").disabled = !C.nextCandidate(state);
+    $("btn-advance").textContent = done ? "次の種目へ" : "次の種目へ（途中で移動）";
+  }
+}
+
+/* ===== 進行 ===== */
+function newGame() {
+  stopRest(); $("swap-area").style.display = "none";
+  state = C.createState("health");
+  saveGame(); show("screen-game"); render();
+}
+function resumeGame() {
+  const s = loadSave();
+  if (!s) return;
+  stopRest(); $("swap-area").style.display = "none";
+  state = s; show("screen-game"); render();
+}
+function showResult() {
+  const r = state.result;
+  $("result-stats").innerHTML = "完了したマシン：" + r.machinesCompleted + " 種目<br>完了セット数：" + r.totalSets +
+    " セット<br>モード：" + C.MODES[r.mode].label + "<br>ステップ数：" + r.stepCount;
+  show("screen-result");
+  refreshContinueBtn();
+}
+function feedback(key) {
+  ensureAudio();
+  if (!C.applyFeedback(state, key)) { playSfx("fail"); return; }
+  playSfx(key === "stall" ? "fail" : "tap");
+  saveGame(); render();
+  const node = C.currentNode(state);
+  if (node.kind === "machine" && node.metrics.setsLeft > 0) startRest(node.metrics.restSec);
+  else stopRest();
+}
+$("btn-fb-easy").addEventListener("click", () => feedback("easy"));
+$("btn-fb-ok").addEventListener("click", () => feedback("ok"));
+$("btn-fb-stall").addEventListener("click", () => feedback("stall"));
+$("btn-fb-occupied").addEventListener("click", () => {
+  ensureAudio();
+  const cands = C.swapCandidates(state);
+  if (!cands.length) { playSfx("fail"); return; }
+  playSfx("select");
+  const list = $("swap-list"); list.innerHTML = "";
+  cands.forEach(n => {
+    const b = document.createElement("button");
+    b.textContent = n.label + "（" + n.metrics.weightKg + " kg）";
+    b.addEventListener("click", () => {
+      if (C.swapTo(state, n.id)) { playSfx("decide"); $("swap-area").style.display = "none"; saveGame(); render(); }
+    });
+    list.appendChild(b);
+  });
+  $("swap-area").style.display = "";
+});
+$("btn-swap-cancel").addEventListener("click", () => { playSfx("back"); $("swap-area").style.display = "none"; });
+$("btn-advance").addEventListener("click", () => {
+  ensureAudio(); stopRest(); $("swap-area").style.display = "none";
+  if (C.advance(state)) { playSfx("decide"); saveGame(); render(); } else playSfx("fail");
+});
+$("btn-complete").addEventListener("click", () => {
+  ensureAudio(); stopRest();
+  if (C.completeCardio(state)) { playSfx("pass"); saveGame(); showResult(); } else playSfx("fail");
+});
+document.querySelectorAll("#mode-switch button").forEach(b => {
+  b.addEventListener("click", () => {
+    ensureAudio();
+    C.setMode(state, b.getAttribute("data-mode"));
+    playSfx("toggle"); saveGame(); render();
+  });
+});
+$("btn-start").addEventListener("click", () => { ensureAudio(); playSfx("decide"); newGame(); });
+$("btn-continue").addEventListener("click", () => { ensureAudio(); playSfx("decide"); resumeGame(); });
+$("btn-again").addEventListener("click", () => { ensureAudio(); playSfx("decide"); newGame(); });
+$("btn-result-title").addEventListener("click", () => { playSfx("back"); show("screen-title"); refreshContinueBtn(); });
+$("btn-quit").addEventListener("click", () => { playSfx("back"); stopRest(); saveGame(); show("screen-title"); refreshContinueBtn(); });
+
+paintSfx();
+refreshContinueBtn();
+</script>
+</body>
+</html>
