@@ -82,7 +82,7 @@
       <button id="btn-start" class="primary">はじめる</button>
       <button id="btn-continue" class="center" style="display:none">つづきから</button>
     </div>
-    <div class="version">v0.1.5</div>
+    <div class="version">v0.1.6</div>
   </section>
 
   <!-- ================= WORKOUT ================= -->
@@ -363,7 +363,16 @@ document.querySelectorAll("#mode-switch button").forEach(b => {
     playSfx("toggle"); saveGame(); render();
   });
 });
-$("btn-start").addEventListener("click", () => { ensureAudio(); playSfx("decide"); newGame(); });
+$("btn-start").addEventListener("click", () => {
+  ensureAudio();
+  if (loadSave()) {
+    // セーブがある状態で「はじめる」= データが消える操作。確認を3回取る。
+    if (!window.confirm("セーブデータがあります。\nはじめから始めると、今のデータは消えます。よろしいですか？")) { playSfx("fail"); return; }
+    if (!window.confirm("本当にデータを消してよろしいですか？\n（消したデータは元に戻せません）")) { playSfx("fail"); return; }
+    if (!window.confirm("最終確認です。\nデータを消して、はじめから始めますか？")) { playSfx("fail"); return; }
+  }
+  playSfx("decide"); newGame();
+});
 $("btn-continue").addEventListener("click", () => { ensureAudio(); playSfx("decide"); resumeGame(); });
 $("btn-again").addEventListener("click", () => { ensureAudio(); playSfx("decide"); newGame(); });
 $("btn-result-title").addEventListener("click", () => { playSfx("back"); show("screen-title"); refreshContinueBtn(); });

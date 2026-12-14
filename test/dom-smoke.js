@@ -89,4 +89,21 @@ if (!byId["screen-result"].classList.contains("on")) throw new Error("result scr
 console.log("DOM SMOKE PASS: full workout played through UI handlers in " + steps + " steps");
 console.log("result stats:", $("result-stats").innerHTML.replace(/<br>/g, " / "));
 console.log("save after finish (should be cleared):", store["muscle_maker_save_v1"] === undefined ? "cleared" : "PRESENT (unexpected)");
+/* 3-confirm guard on start-over with an existing save */
+$("btn-result-title").click();
+const C = global.MuscleCore;
+store["muscle_maker_save_v1"] = C.serialize(C.createState("health"));
+let answers = [];
+global.confirm = () => answers.shift();
+answers = [true, true, false];
+$("btn-start").click();
+if (byId["screen-game"].classList.contains("on")) throw new Error("start-over proceeded despite cancel at 3rd confirm");
+if (store["muscle_maker_save_v1"] === undefined) throw new Error("save was deleted despite cancel");
+answers = [false];
+$("btn-start").click();
+if (byId["screen-game"].classList.contains("on")) throw new Error("start-over proceeded despite cancel at 1st confirm");
+answers = [true, true, true];
+$("btn-start").click();
+if (!byId["screen-game"].classList.contains("on")) throw new Error("start-over did not proceed after 3 confirms");
+console.log("3-confirm start-over guard ok");
 process.exit(0);
