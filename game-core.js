@@ -130,6 +130,7 @@ function createState(modeId) {
     version: 1,
     doc: doc,
     completedIds: [],     // machines whose setsLeft reached 0 and were left via advance
+    history: [],          // stack of previously visited node ids, for the back button
     totalSetsDone: 0,
     finished: false,
     result: null
@@ -217,6 +218,8 @@ function swapTo(state, targetId) {
   if (state.finished) return false;
   var cands = swapCandidates(state);
   if (!cands.some(function (n) { return n.id === targetId; })) return false;
+  if (!Array.isArray(state.history)) state.history = [];
+  state.history.push(state.doc.core.activeNodeId);
   state.doc.core.activeNodeId = targetId;
   state.doc.core.stepCount += 1;
   return true;
@@ -233,7 +236,23 @@ function advance(state) {
   var nxt = nextCandidate(state);
   if (!nxt) return false;
   if (node.metrics.setsLeft === 0 && state.completedIds.indexOf(node.id) < 0) state.completedIds.push(node.id);
+  if (!Array.isArray(state.history)) state.history = [];
+  state.history.push(node.id);
   state.doc.core.activeNodeId = nxt.id;
+  state.doc.core.stepCount += 1;
+  return true;
+}
+
+/* back: return to the previous node (the one the player came from).
+   The node returned to leaves completedIds again — it is no longer
+   "left as completed"; its sets/weight stay as they were left. */
+function goBack(state) {
+  if (state.finished) return false;
+  if (!Array.isArray(state.history) || state.history.length === 0) return false;
+  var targetId = state.history.pop();
+  var idx = state.completedIds.indexOf(targetId);
+  if (idx >= 0) state.completedIds.splice(idx, 1);
+  state.doc.core.activeNodeId = targetId;
   state.doc.core.stepCount += 1;
   return true;
 }
@@ -260,6 +279,7 @@ function deserialize(json) {
   var s = typeof json === "string" ? JSON.parse(json) : json;
   if (!s || s.version !== 1 || !s.doc || !validateDocument(s.doc).valid) return null;
   if (!Array.isArray(s.completedIds) || typeof s.totalSetsDone !== "number") return null;
+  if (!Array.isArray(s.history)) s.history = [];
   return s;
 }
 
@@ -268,7 +288,7 @@ var api = {
   validateDocument: validateDocument, reachableIds: reachableIds,
   createState: createState, setMode: setMode, syncMode: syncMode,
   currentNode: currentNode, nodeById: nodeById, swapCandidates: swapCandidates, nextCandidate: nextCandidate,
-  applyFeedback: applyFeedback, swapTo: swapTo, advance: advance, completeCardio: completeCardio,
+  applyFeedback: applyFeedback, swapTo: swapTo, advance: advance, goBack: goBack, completeCardio: completeCardio,
   serialize: serialize, deserialize: deserialize
 };
 if (typeof module !== "undefined" && module.exports) module.exports = api;

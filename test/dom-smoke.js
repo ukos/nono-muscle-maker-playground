@@ -68,6 +68,13 @@ const $ = id => byId[id];
 $("btn-start").click();
 if (!byId["screen-game"].classList.contains("on")) throw new Error("game screen not shown after start");
 if ($("machine-name").textContent !== "チェストプレス") throw new Error("first machine is not chest press: " + $("machine-name").textContent);
+if (!$("btn-back").disabled) throw new Error("back button should be disabled on first machine");
+$("btn-advance").click();
+if ($("machine-name").textContent === "チェストプレス") throw new Error("advance did not move");
+if ($("btn-back").disabled) throw new Error("back button should be enabled after advance");
+$("btn-back").click();
+if ($("machine-name").textContent !== "チェストプレス") throw new Error("back did not return to chest press: " + $("machine-name").textContent);
+console.log("back navigation ok");
 
 let steps = 0;
 while (steps++ < 120) {

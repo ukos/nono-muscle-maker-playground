@@ -115,5 +115,28 @@ feedbackCase("eq_chest_press", "ok", 20, "ok keeps weight");
   check("deserialize rejects garbage", C.deserialize('{"version":99}') === null && C.deserialize("not json".slice(0, 0) || '{"x":1}') === null);
 }
 
+/* 7. back navigation */
+{
+  const s = C.createState("health");
+  check("goBack with empty history fails", !C.goBack(s));
+  C.advance(s);
+  check("advance records history", s.history.length === 1 && s.history[0] === "eq_chest_press", JSON.stringify(s.history));
+  check("goBack returns to previous machine", C.goBack(s) && s.doc.core.activeNodeId === "eq_chest_press" && s.history.length === 0);
+  const s2 = C.createState("health");
+  while (C.currentNode(s2).metrics.setsLeft > 0) C.applyFeedback(s2, "ok");
+  C.advance(s2);
+  check("completed machine counted after advance", s2.completedIds.includes("eq_chest_press"));
+  C.goBack(s2);
+  check("goBack un-counts the machine returned to", !s2.completedIds.includes("eq_chest_press") && C.currentNode(s2).metrics.setsLeft === 0);
+  const s3 = C.createState("health");
+  s3.doc.core.activeNodeId = "eq_leg_press";
+  C.swapTo(s3, "eq_abductor");
+  check("swap records history and goBack returns", C.goBack(s3) && s3.doc.core.activeNodeId === "eq_leg_press");
+  const s4 = C.createState("health");
+  C.advance(s4);
+  const back = C.deserialize(C.serialize(s4));
+  check("history survives save/load", !!back && back.history.length === 1 && C.goBack(back) && back.doc.core.activeNodeId === "eq_chest_press");
+}
+
 console.log(`\nTOTAL: ${passed} passed / ${failed} failed`);
 process.exit(failed ? 1 : 0);

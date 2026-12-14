@@ -60,7 +60,7 @@
   .swap-list, .actions { display: flex; flex-direction: column; gap: 8px; }
   .nav-row { display: flex; gap: 8px; align-items: stretch; }
   .nav-row button { text-align: center; }
-  .nav-row #btn-quit { flex: 0 0 34%; min-height: 52px; font-size: 15px; }
+  .nav-row #btn-back { flex: 0 0 34%; min-height: 52px; font-size: 15px; }
   .nav-row #btn-advance, .nav-row #btn-complete { flex: 1; }
   #rest-area { text-align: center; }
   #rest-time { font-size: 40px; font-weight: 800; color: #ffcf5e; }
@@ -82,7 +82,7 @@
       <button id="btn-start" class="primary">はじめる</button>
       <button id="btn-continue" class="center" style="display:none">つづきから</button>
     </div>
-    <div class="version">v0.1.4</div>
+    <div class="version">v0.1.5</div>
   </section>
 
   <!-- ================= WORKOUT ================= -->
@@ -138,7 +138,7 @@
     </div>
 
     <div class="nav-row">
-      <button id="btn-quit">タイトルへ</button>
+      <button id="btn-back">もどる</button>
       <button id="btn-advance" class="primary" disabled>次の種目へ</button>
       <button id="btn-complete" class="primary" style="display:none">有酸素を完了して終える</button>
     </div>
@@ -278,6 +278,7 @@ function render() {
       "<br>時間：<b>" + node.metrics.minutes + "</b> 分　強度レベル：<b>" + node.metrics.intensityLevel + "</b>" +
       "<br>モード：" + C.MODES[g.mode].label + "（目安 " + g.targetMinutes + " 分）";
     $("feedback-area").style.display = "none";
+    $("btn-back").disabled = !state.history || state.history.length === 0;
     $("btn-advance").style.display = "none";
     $("btn-complete").style.display = "";
   } else {
@@ -293,6 +294,7 @@ function render() {
     $("btn-fb-ok").disabled = done;
     $("btn-fb-stall").disabled = done;
     $("btn-fb-occupied").disabled = C.swapCandidates(state).length === 0;
+    $("btn-back").disabled = !state.history || state.history.length === 0;
     $("btn-advance").disabled = !C.nextCandidate(state);
     $("btn-advance").textContent = done ? "次の種目へ" : "次の種目へ（途中で移動）";
   }
@@ -365,7 +367,10 @@ $("btn-start").addEventListener("click", () => { ensureAudio(); playSfx("decide"
 $("btn-continue").addEventListener("click", () => { ensureAudio(); playSfx("decide"); resumeGame(); });
 $("btn-again").addEventListener("click", () => { ensureAudio(); playSfx("decide"); newGame(); });
 $("btn-result-title").addEventListener("click", () => { playSfx("back"); show("screen-title"); refreshContinueBtn(); });
-$("btn-quit").addEventListener("click", () => { playSfx("back"); stopRest(); saveGame(); show("screen-title"); refreshContinueBtn(); });
+$("btn-back").addEventListener("click", () => {
+  ensureAudio(); stopRest(); $("swap-area").style.display = "none";
+  if (C.goBack(state)) { playSfx("back"); saveGame(); render(); } else playSfx("fail");
+});
 
 paintSfx();
 refreshContinueBtn();
