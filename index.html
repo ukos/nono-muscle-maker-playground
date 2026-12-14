@@ -23,9 +23,14 @@
   .screen { display: none; min-height: 100dvh; flex-direction: column; }
   .screen.on { display: flex; }
 
-  #screen-title { align-items: center; justify-content: flex-start; padding: calc(20px + env(safe-area-inset-top)) 0 32px; gap: 12px; text-align: center; background: linear-gradient(rgba(8,14,20,.55), rgba(8,14,20,.88)), url("assets/muscle-cardio-equipment.png") center/cover no-repeat; }
+  #screen-title { align-items: center; justify-content: flex-start; padding: calc(20px + env(safe-area-inset-top)) 0 32px; gap: 20px; text-align: center; background: linear-gradient(rgba(8,14,20,.55), rgba(8,14,20,.88)), url("assets/muscle-cardio-equipment.png") center/cover no-repeat; }
   #screen-title img.logo { width: 100%; height: auto; border-radius: 0; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
-  .title-btns { width: 100%; max-width: 368px; display: flex; flex-direction: column; gap: 12px; margin-top: 0; padding: 0 24px; }
+  .title-btns { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; margin-top: 0; padding: 0 20px; }
+  .title-btns button { min-height: 56px; }
+  #confirm-area { width: 100%; max-width: 360px; padding: 0 20px; }
+  #confirm-text { background: rgba(22,34,46,.95); border: 1px solid #b0492f; border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.6; white-space: pre-line; }
+  .confirm-btns { display: flex; gap: 12px; margin-top: 12px; }
+  .confirm-btns button { min-height: 56px; text-align: center; }
   .version { font-size: 12px; color: #9fb4c4; }
 
   button { font: inherit; color: inherit; background: #1d2c3a; border: 1px solid #3d5a74; border-radius: 10px; min-height: 52px; padding: 10px 14px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; font-size: 16px; width: 100%; }
@@ -79,10 +84,17 @@
     <button id="btn-sfx-title" class="sfx-btn" aria-label="効果音のオン・オフ">効果音 ON</button>
     <img class="logo" src="assets/muscle-maker-logo.jpg" alt="MUSCLE MAKER ― One More Rep">
     <div class="title-btns">
-      <button id="btn-start" class="primary">はじめる</button>
+      <button id="btn-start" class="primary">はじめから</button>
       <button id="btn-continue" class="center" style="display:none">つづきから</button>
     </div>
-    <div class="version">v0.1.6</div>
+    <div id="confirm-area" style="display:none">
+      <p id="confirm-text"></p>
+      <div class="confirm-btns">
+        <button id="btn-confirm-yes" class="primary">はい</button>
+        <button id="btn-confirm-no">やめる</button>
+      </div>
+    </div>
+    <div class="version">v0.1.7</div>
   </section>
 
   <!-- ================= WORKOUT ================= -->
@@ -363,17 +375,34 @@ document.querySelectorAll("#mode-switch button").forEach(b => {
     playSfx("toggle"); saveGame(); render();
   });
 });
+/* 「はじめから」 with an existing save deletes it: confirm 3 times,
+   in-page (title-screen standard 2026-12-14; native dialogs may not
+   appear on device). */
+const CONFIRM_MSGS = [
+  "セーブデータがあります。\nはじめから始めると、今のデータは消えます。よろしいですか？",
+  "本当にデータを消してよろしいですか？\n（消したデータは元に戻せません）",
+  "最終確認です。\nデータを消して、はじめから始めますか？"
+];
+let confirmStep = -1;
+function showConfirmStep() {
+  $("confirm-text").textContent = CONFIRM_MSGS[confirmStep];
+  $("confirm-area").style.display = "";
+}
+function hideConfirm() { confirmStep = -1; $("confirm-area").style.display = "none"; }
 $("btn-start").addEventListener("click", () => {
   ensureAudio();
-  if (loadSave()) {
-    // セーブがある状態で「はじめる」= データが消える操作。確認を3回取る。
-    if (!window.confirm("セーブデータがあります。\nはじめから始めると、今のデータは消えます。よろしいですか？")) { playSfx("fail"); return; }
-    if (!window.confirm("本当にデータを消してよろしいですか？\n（消したデータは元に戻せません）")) { playSfx("fail"); return; }
-    if (!window.confirm("最終確認です。\nデータを消して、はじめから始めますか？")) { playSfx("fail"); return; }
-  }
+  if (loadSave()) { confirmStep = 0; playSfx("select"); showConfirmStep(); return; }
   playSfx("decide"); newGame();
 });
-$("btn-continue").addEventListener("click", () => { ensureAudio(); playSfx("decide"); resumeGame(); });
+$("btn-confirm-yes").addEventListener("click", () => {
+  ensureAudio();
+  if (confirmStep < 0) return;
+  confirmStep += 1;
+  if (confirmStep >= CONFIRM_MSGS.length) { hideConfirm(); playSfx("decide"); newGame(); }
+  else { playSfx("select"); showConfirmStep(); }
+});
+$("btn-confirm-no").addEventListener("click", () => { playSfx("back"); hideConfirm(); });
+$("btn-continue").addEventListener("click", () => { ensureAudio(); hideConfirm(); playSfx("decide"); resumeGame(); });
 $("btn-again").addEventListener("click", () => { ensureAudio(); playSfx("decide"); newGame(); });
 $("btn-result-title").addEventListener("click", () => { playSfx("back"); show("screen-title"); refreshContinueBtn(); });
 $("btn-back").addEventListener("click", () => {
