@@ -27,9 +27,10 @@
   #screen-title img.logo { width: 100%; height: auto; border-radius: 0; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
   .title-btns { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; margin-top: 0; padding: 0 20px; }
   .title-btns button { min-height: 56px; }
-  #confirm-area { width: 100%; max-width: 360px; padding: 0 20px; }
-  #confirm-text { background: rgba(22,34,46,.95); border: 1px solid #b0492f; border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.6; white-space: pre-line; }
-  .confirm-btns { display: flex; gap: 12px; margin-top: 12px; }
+  .dlg-backdrop { position: fixed; inset: 0; background: rgba(4,8,12,.65); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 0 20px; }
+  .dlg-box { width: 100%; max-width: 360px; background: #16222e; border: 1px solid #b0492f; border-radius: 12px; padding: 20px; }
+  #confirm-text { font-size: 15px; line-height: 1.6; white-space: pre-line; text-align: center; }
+  .confirm-btns { display: flex; gap: 12px; margin-top: 16px; }
   .confirm-btns button { min-height: 56px; text-align: center; }
   .version { font-size: 12px; color: #9fb4c4; }
 
@@ -87,15 +88,19 @@
       <button id="btn-start" class="primary">はじめから</button>
       <button id="btn-continue" class="center" style="display:none">つづきから</button>
     </div>
-    <div id="confirm-area" style="display:none">
+    <div class="version">v0.1.8</div>
+  </section>
+
+  <!-- start-over confirmation dialog (3 steps) -->
+  <div id="confirm-dialog" class="dlg-backdrop" style="display:none">
+    <div class="dlg-box">
       <p id="confirm-text"></p>
       <div class="confirm-btns">
         <button id="btn-confirm-yes" class="primary">はい</button>
         <button id="btn-confirm-no">やめる</button>
       </div>
     </div>
-    <div class="version">v0.1.7</div>
-  </section>
+  </div>
 
   <!-- ================= WORKOUT ================= -->
   <section id="screen-game" class="screen">
@@ -375,9 +380,9 @@ document.querySelectorAll("#mode-switch button").forEach(b => {
     playSfx("toggle"); saveGame(); render();
   });
 });
-/* 「はじめから」 with an existing save deletes it: confirm 3 times,
-   in-page (title-screen standard 2026-12-14; native dialogs may not
-   appear on device). */
+/* 「はじめから」 with an existing save deletes it: confirm 3 times
+   in a modal dialog (title-screen standard v1.1, user decision
+   2026-12-15: dialog display, not inline text). */
 const CONFIRM_MSGS = [
   "セーブデータがあります。\nはじめから始めると、今のデータは消えます。よろしいですか？",
   "本当にデータを消してよろしいですか？\n（消したデータは元に戻せません）",
@@ -386,9 +391,9 @@ const CONFIRM_MSGS = [
 let confirmStep = -1;
 function showConfirmStep() {
   $("confirm-text").textContent = CONFIRM_MSGS[confirmStep];
-  $("confirm-area").style.display = "";
+  $("confirm-dialog").style.display = "";
 }
-function hideConfirm() { confirmStep = -1; $("confirm-area").style.display = "none"; }
+function hideConfirm() { confirmStep = -1; $("confirm-dialog").style.display = "none"; }
 $("btn-start").addEventListener("click", () => {
   ensureAudio();
   if (loadSave()) { confirmStep = 0; playSfx("select"); showConfirmStep(); return; }
