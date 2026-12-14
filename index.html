@@ -23,7 +23,7 @@
   .screen { display: none; min-height: 100dvh; flex-direction: column; }
   .screen.on { display: flex; }
 
-  #screen-title { align-items: center; justify-content: center; padding: calc(32px + env(safe-area-inset-top)) 24px 32px; gap: 18px; text-align: center; background: linear-gradient(rgba(8,14,20,.55), rgba(8,14,20,.88)), url("assets/muscle-cardio-equipment.jpg") center/cover no-repeat; }
+  #screen-title { align-items: center; justify-content: center; padding: calc(32px + env(safe-area-inset-top)) 24px 32px; gap: 18px; text-align: center; background: linear-gradient(rgba(8,14,20,.55), rgba(8,14,20,.88)), url("assets/muscle-cardio-equipment.png") center/cover no-repeat; }
   #screen-title img.logo { width: min(78vw, 340px); height: auto; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
   .title-btns { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
   .version { font-size: 12px; color: #9fb4c4; }
@@ -45,17 +45,17 @@
   .mode-row { display: flex; gap: 8px; }
   .mode-row button { text-align: center; font-size: 14px; min-height: 44px; }
   .machine-card { display: flex; gap: 12px; align-items: flex-start; }
-  .sprite { flex: 0 0 108px; width: 108px; height: 108px; border-radius: 8px; background-repeat: no-repeat; border: 1px solid #3d5a74; background-color: #e83ae0; }
-  .sprite.machines { background-image: url("assets/muscle-machines.jpg"); background-size: 400% 300%; }
-  .sprite.cardio { background-image: url("assets/muscle-cardio-equipment.jpg"); background-size: 400% 300%; }
-  .bodymap { flex: 0 0 74px; width: 74px; height: 74px; border-radius: 8px; background-image: url("assets/muscle-body-map.jpg"); background-size: 500% 200%; background-repeat: no-repeat; border: 1px solid #3d5a74; background-color: #e83ae0; }
+  .sprite { flex: 0 0 108px; width: 108px; height: 108px; border-radius: 8px; background-repeat: no-repeat; border: 1px solid #3d5a74; background-color: #dbe5ee; }
+  .sprite.machines { background-image: url("assets/muscle-machines.png"); background-size: 400% 300%; }
+  .sprite.cardio { background-image: url("assets/muscle-cardio-equipment.png"); background-size: 400% 300%; }
+  .bodymap { flex: 0 0 74px; width: 74px; height: 74px; border-radius: 8px; background-image: url("assets/muscle-body-map.png"); background-size: 500% 200%; background-repeat: no-repeat; border: 1px solid #3d5a74; background-color: #dbe5ee; }
   .machine-name { font-size: 20px; font-weight: 700; line-height: 1.35; }
   .machine-meta { font-size: 13px; color: #a9c0d2; margin-top: 4px; line-height: 1.7; }
   .machine-meta b { color: #ffcf5e; font-size: 16px; }
   .sec-title { font-size: 13px; color: #a9c0d2; margin: 2px 0 -2px; }
   .feedback { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .feedback button { display: flex; align-items: center; gap: 8px; text-align: left; }
-  .ficon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 6px; background-image: url("assets/mixed-status-icons.jpg"); background-size: 400% 300%; background-repeat: no-repeat; background-color: #e83ae0; }
+  .ficon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 6px; background-image: url("assets/mixed-status-icons.png"); background-size: 400% 300%; background-repeat: no-repeat; background-color: #dbe5ee; }
   .ficon.ok { background-image: none; background-color: #24435c; display: flex; align-items: center; justify-content: center; }
   .swap-list, .actions { display: flex; flex-direction: column; gap: 8px; }
   .nav-row { display: flex; gap: 8px; align-items: stretch; }
@@ -82,7 +82,7 @@
       <button id="btn-start" class="primary">はじめる</button>
       <button id="btn-continue" class="center" style="display:none">つづきから</button>
     </div>
-    <div class="version">v0.1.1</div>
+    <div class="version">v0.1.2</div>
   </section>
 
   <!-- ================= WORKOUT ================= -->
