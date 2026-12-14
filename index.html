@@ -23,7 +23,7 @@
   .screen { display: none; min-height: 100dvh; flex-direction: column; }
   .screen.on { display: flex; }
 
-  #screen-title { align-items: center; justify-content: center; padding: 32px 24px; gap: 18px; text-align: center; background: linear-gradient(rgba(8,14,20,.55), rgba(8,14,20,.88)), url("assets/muscle-cardio-equipment.jpg") center/cover no-repeat; }
+  #screen-title { align-items: center; justify-content: center; padding: calc(32px + env(safe-area-inset-top)) 24px 32px; gap: 18px; text-align: center; background: linear-gradient(rgba(8,14,20,.55), rgba(8,14,20,.88)), url("assets/muscle-cardio-equipment.jpg") center/cover no-repeat; }
   #screen-title img.logo { width: min(78vw, 340px); height: auto; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
   .title-btns { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
   .version { font-size: 12px; color: #9fb4c4; }
@@ -35,9 +35,9 @@
   button.center { text-align: center; }
   button.sel { outline: 2px solid #e0a83e; background: #2a4258; }
   .small-btn { min-height: 40px; font-size: 13px; width: auto; padding: 6px 10px; text-align: center; }
-  .sfx-btn { position: absolute; top: 12px; right: 12px; width: auto; min-height: 40px; text-align: center; font-size: 12px; padding: 6px 10px; z-index: 5; }
+  .sfx-btn { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: auto; min-height: 40px; text-align: center; font-size: 12px; padding: 6px 10px; z-index: 5; }
 
-  #screen-game { background: #101820; padding: 10px 12px 20px; gap: 10px; }
+  #screen-game { background: #101820; padding: calc(14px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom)); gap: 10px; }
   .hud { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: rgba(22,34,46,.95); border: 1px solid #2e455a; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
   .hud b { color: #ffcf5e; }
   .hud .spacer { flex: 1; }
@@ -58,11 +58,15 @@
   .ficon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 6px; background-image: url("assets/mixed-status-icons.jpg"); background-size: 400% 300%; background-repeat: no-repeat; background-color: #e83ae0; }
   .ficon.ok { background-image: none; background-color: #24435c; display: flex; align-items: center; justify-content: center; }
   .swap-list, .actions { display: flex; flex-direction: column; gap: 8px; }
+  .nav-row { display: flex; gap: 8px; align-items: stretch; }
+  .nav-row button { text-align: center; }
+  .nav-row #btn-quit { flex: 0 0 34%; min-height: 52px; font-size: 15px; }
+  .nav-row #btn-advance, .nav-row #btn-complete { flex: 1; }
   #rest-area { text-align: center; }
   #rest-time { font-size: 40px; font-weight: 800; color: #ffcf5e; }
   .result-big { font-size: 24px; font-weight: 800; text-align: center; padding: 6px 0; color: #7fe0a0; }
   .breakdown { font-size: 14px; line-height: 1.9; }
-  #screen-result { align-items: center; justify-content: center; text-align: center; padding: 32px 24px; gap: 16px; background: #101820; }
+  #screen-result { align-items: center; justify-content: center; text-align: center; padding: calc(32px + env(safe-area-inset-top)) 24px 32px; gap: 16px; background: #101820; }
   #result-title { font-size: 28px; font-weight: 800; }
   .end-btns { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 12px; }
 </style>
@@ -78,7 +82,7 @@
       <button id="btn-start" class="primary">はじめる</button>
       <button id="btn-continue" class="center" style="display:none">つづきから</button>
     </div>
-    <div class="version">v0.1</div>
+    <div class="version">v0.1.1</div>
   </section>
 
   <!-- ================= WORKOUT ================= -->
@@ -89,7 +93,6 @@
       <span>ステップ <b id="hud-steps">0</b></span>
       <span class="spacer"></span>
       <button id="btn-sfx-game" class="small-btn">効果音 ON</button>
-      <button id="btn-quit" class="small-btn">タイトルへ</button>
     </div>
 
     <div>
@@ -134,8 +137,11 @@
       <button id="btn-rest-skip" class="primary">休憩を終える</button>
     </div>
 
-    <button id="btn-advance" class="primary" disabled>次の種目へ</button>
-    <button id="btn-complete" class="primary" style="display:none">有酸素を完了して終える</button>
+    <div class="nav-row">
+      <button id="btn-quit">タイトルへ</button>
+      <button id="btn-advance" class="primary" disabled>次の種目へ</button>
+      <button id="btn-complete" class="primary" style="display:none">有酸素を完了して終える</button>
+    </div>
   </section>
 
   <!-- ================= RESULT ================= -->
